@@ -1,5 +1,10 @@
 const ClothingItem = require("../models/clothingItem");
-const { BAD_REQUEST, NOT_FOUND, DEFAULT } = require("../utils/errors");
+const {
+  BAD_REQUEST,
+  NOT_FOUND,
+  FORBIDDEN,
+  DEFAULT,
+} = require("../utils/errors");
 
 // Get all clothing items
 const getItems = (req, res) => {
@@ -47,7 +52,7 @@ const deleteItem = (req, res) => {
     .then((item) => {
       if (item.owner.toString() !== userId) {
         const error = new Error("You are not authorized to delete this item");
-        error.statusCode = 403;
+        error.statusCode = FORBIDDEN;
         throw error;
       }
       return ClothingItem.findByIdAndDelete(itemId).then((deletedItem) =>
@@ -61,9 +66,9 @@ const deleteItem = (req, res) => {
           .status(NOT_FOUND)
           .send({ message: "Clothing item not found" });
       }
-      if (err.statusCode === 403) {
+      if (err.statusCode === FORBIDDEN) {
         return res
-          .status(403)
+          .status(FORBIDDEN)
           .send({ message: "You are not authorized to delete this item" });
       }
       if (err.name === "CastError") {

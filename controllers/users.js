@@ -5,6 +5,7 @@ const { JWT_SECRET_KEY } = require("../utils/config");
 const {
   BAD_REQUEST,
   NOT_FOUND,
+  UNAUTHORIZED,
   DEFAULT,
   CONFLICT,
 } = require("../utils/errors");
@@ -12,7 +13,13 @@ const {
 const createUser = (req, res, next) => {
   const { name, avatar, email, password } = req.body;
 
-  bcrypt
+  if (!email || !password || !name || !avatar) {
+    return res
+      .status(BAD_REQUEST)
+      .send({ message: "Invalid data passed to the methods." });
+  }
+
+  return bcrypt
     .hash(password, 10)
     .then((hashedPassword) => {
       return User.create({
@@ -64,7 +71,9 @@ const login = (req, res, next) => {
     .catch((err) => {
       console.error(err);
       if (err.message === "Incorrect email or password") {
-        return res.status(401).send({ message: "Incorrect email or password" });
+        return res
+          .status(UNAUTHORIZED)
+          .send({ message: "Incorrect email or password" });
       }
       return res
         .status(DEFAULT)

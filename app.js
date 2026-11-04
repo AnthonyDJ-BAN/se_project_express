@@ -23,16 +23,16 @@ app.use((err, req, res, next) => {
   console.error("Global Error Catcher:", err);
 
   let statusCode = err.statusCode || DEFAULT;
-  let message = err.message || "An error has occurred on the server.";
+  let message = "An error has occurred on the server.";
 
   if (err.code === 11000) {
     statusCode = CONFLICT;
     message = "This email is already registered.";
-  }
-
-  if (err.name === "ValidationError") {
+  } else if (err.name === "ValidationError") {
     statusCode = BAD_REQUEST;
     message = "Invalid data passed to the methods.";
+  } else if (statusCode !== DEFAULT && err.message) {
+    message = err.message;
   }
 
   res.status(statusCode).send({ message });
