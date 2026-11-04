@@ -36,20 +36,35 @@ const createItem = (req, res) => {
 // Delete a clothing item by ID
 const deleteItem = (req, res) => {
   const { itemId } = req.params;
+  const userId = req.user._id;
 
-  ClothingItem.findByIdAndDelete(itemId)
+  ClothingItem.findById(itemId)
     .orFail(() => {
       const error = new Error("Item ID not found");
       error.statusCode = NOT_FOUND;
       throw error;
     })
-    .then((item) => res.send({ data: item }))
+    .then((item) => {
+      if (item.owner.toString() !== userId) {
+        const error = new Error("You are not authorized to delete this item");
+        error.statusCode = 403;
+        throw error;
+      }
+      return ClothingItem.findByIdAndDelete(itemId).then((deletedItem) =>
+        res.send({ data: deletedItem })
+      );
+    })
     .catch((err) => {
       console.error(err);
       if (err.statusCode === NOT_FOUND) {
         return res
           .status(NOT_FOUND)
           .send({ message: "Clothing item not found" });
+      }
+      if (err.statusCode === 403) {
+        return res
+          .status(403)
+          .send({ message: "You are not authorized to delete this item" });
       }
       if (err.name === "CastError") {
         return res.status(BAD_REQUEST).send({ message: "Invalid ID format" });

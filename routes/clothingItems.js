@@ -1,4 +1,5 @@
 const router = require("express").Router();
+const auth = require("../middlewares/auth");
 const {
   getItems,
   createItem,
@@ -7,13 +8,15 @@ const {
   dislikeItem,
 } = require("../controllers/clothingItems");
 
-// CRUD routes for clothing items
+// Public route`
 router.get("/", getItems);
-router.post("/", createItem);
-router.delete("/:itemId", deleteItem);
+
+// Protected routes
+router.post("/", auth, createItem);
+router.delete("/:itemId", auth, deleteItem);
 
 // Like / Dislike routes
-router.put("/:itemId/likes", likeItem);
-router.delete("/:itemId/likes", dislikeItem);
+router.put("/:itemId/likes", auth, likeItem);
+router.delete("/:itemId/likes", auth, dislikeItem);
 
 module.exports = router;

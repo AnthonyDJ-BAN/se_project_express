@@ -1,6 +1,8 @@
 const express = require("express");
 const mongoose = require("mongoose");
+const cors = require("cors");
 const mainRouter = require("./routes/index");
+const { DEFAULT, BAD_REQUEST, CONFLICT } = require("./utils/errors");
 
 const app = express();
 const { PORT = 3001 } = process.env;
@@ -13,15 +15,28 @@ mongoose
   .catch(console.error);
 
 app.use(express.json());
-
-app.use((req, res, next) => {
-  req.user = {
-    _id: "6ad729da0c1b58d23da99e43",
-  };
-  next();
-});
+app.use(cors());
 
 app.use("/", mainRouter);
+
+app.use((err, req, res, next) => {
+  console.error("Global Error Catcher:", err);
+
+  let statusCode = err.statusCode || DEFAULT;
+  let message = err.message || "An error has occurred on the server.";
+
+  if (err.code === 11000) {
+    statusCode = CONFLICT;
+    message = "This email is already registered.";
+  }
+
+  if (err.name === "ValidationError") {
+    statusCode = BAD_REQUEST;
+    message = "Invalid data passed to the methods.";
+  }
+
+  res.status(statusCode).send({ message });
+});
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
