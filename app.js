@@ -10,18 +10,20 @@ const { PORT = 3001 } = process.env;
 mongoose
   .connect("mongodb://127.0.0.1:27017/wtwr_db")
   .then(() => {
-    console.log("Connected to DB");
+    // eslint-disable-next-line no-console
+    console.log("Connected to MongoDB");
   })
-  .catch(console.error);
+  .catch((err) => {
+    console.error(err);
+  });
 
 app.use(express.json());
 app.use(cors());
 
 app.use("/", mainRouter);
 
+// eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
-  console.error("Global Error Catcher:", err);
-
   let statusCode = err.statusCode || DEFAULT;
   let message = "An error has occurred on the server.";
 
@@ -39,5 +41,6 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+  // eslint-disable-next-line no-console
+  console.log(`Server is running at port ${PORT}`);
 });

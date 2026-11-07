@@ -10,7 +10,7 @@ const {
   CONFLICT,
 } = require("../utils/errors");
 
-const createUser = (req, res, next) => {
+const createUser = (req, res) => {
   const { name, avatar, email, password } = req.body;
 
   if (!email || !password || !name || !avatar) {
@@ -21,21 +21,20 @@ const createUser = (req, res, next) => {
 
   return bcrypt
     .hash(password, 10)
-    .then((hashedPassword) => {
-      return User.create({
+    .then((hashedPassword) =>
+      User.create({
         name,
         avatar,
         email,
         password: hashedPassword,
-      });
-    })
+      })
+    )
     .then((user) => {
       const userObj = user.toObject();
       delete userObj.password;
       return res.status(201).send(userObj);
     })
     .catch((err) => {
-      console.error(err);
       if (err.code === 11000) {
         return res
           .status(CONFLICT)
@@ -52,7 +51,7 @@ const createUser = (req, res, next) => {
     });
 };
 
-const login = (req, res, next) => {
+const login = (req, res) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
@@ -69,7 +68,6 @@ const login = (req, res, next) => {
       return res.send({ token });
     })
     .catch((err) => {
-      console.error(err);
       if (err.message === "Incorrect email or password") {
         return res
           .status(UNAUTHORIZED)
@@ -81,14 +79,13 @@ const login = (req, res, next) => {
     });
 };
 
-const getCurrentUser = (req, res, next) => {
+const getCurrentUser = (req, res) => {
   const userId = req.user._id;
 
   User.findById(userId)
     .orFail()
     .then((user) => res.send(user))
     .catch((err) => {
-      console.error(err);
       if (err.name === "DocumentNotFoundError") {
         return res.status(NOT_FOUND).send({ message: "User not found" });
       }
@@ -101,7 +98,7 @@ const getCurrentUser = (req, res, next) => {
     });
 };
 
-const updateUserProfile = (req, res, next) => {
+const updateUserProfile = (req, res) => {
   const { name, avatar } = req.body;
   const userId = req.user._id;
 
@@ -113,7 +110,6 @@ const updateUserProfile = (req, res, next) => {
     .orFail()
     .then((user) => res.send(user))
     .catch((err) => {
-      console.error(err);
       if (err.name === "ValidationError") {
         return res
           .status(BAD_REQUEST)
