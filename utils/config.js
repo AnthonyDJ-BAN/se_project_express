@@ -1,5 +1,3 @@
-const { JWT_SECRET_KEY = "super-strong-secret-key" } = process.env;
+const { JWT_SECRET = "super-strong-secret" } = process.env;
 
-module.exports = {
-  JWT_SECRET_KEY,
-};
+module.exports = { JWT_SECRET };

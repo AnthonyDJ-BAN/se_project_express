@@ -1,8 +1,10 @@
+require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const mainRouter = require("./routes/index");
 const { DEFAULT, BAD_REQUEST, CONFLICT } = require("./utils/errors");
+const { requestLogger, errorLogger } = require("./middlewares/logger");
 
 const app = express();
 const { PORT = 3001 } = process.env;
@@ -10,7 +12,6 @@ const { PORT = 3001 } = process.env;
 mongoose
   .connect("mongodb://127.0.0.1:27017/wtwr_db")
   .then(() => {
-    // eslint-disable-next-line no-console
     console.log("Connected to MongoDB");
   })
   .catch((err) => {
@@ -20,9 +21,12 @@ mongoose
 app.use(express.json());
 app.use(cors());
 
+app.use(requestLogger);
+
 app.use("/", mainRouter);
 
-// eslint-disable-next-line no-unused-vars
+app.use(errorLogger);
+
 app.use((err, req, res, next) => {
   let statusCode = err.statusCode || DEFAULT;
   let message = "An error has occurred on the server.";
@@ -41,6 +45,5 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(PORT, () => {
-  // eslint-disable-next-line no-console
   console.log(`Server is running at port ${PORT}`);
 });
