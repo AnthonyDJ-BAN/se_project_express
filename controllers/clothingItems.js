@@ -50,7 +50,7 @@ const deleteItem = (req, res) => {
       throw error;
     })
     .then((item) => {
-      if (item.owner.toString() !== userId) {
+      if (String(item.owner) !== String(userId)) {
         const error = new Error("You are not authorized to delete this item");
         error.statusCode = FORBIDDEN;
         throw error;

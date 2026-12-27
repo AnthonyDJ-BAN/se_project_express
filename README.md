@@ -1,35 +1,27 @@
 # WTWR (What to Wear?) Back-End
 
-The back-end server for the **WTWR** application, built with **[Node.js](https://nodejs.org)** and **[Express.js](https://expressjs.com)**, connected to a **[MongoDB](https://www.mongodb.com)** database via **[Mongoose](https://mongoosejs.com)**. This project implements full back-end authentication, secure user authorization, and robust error management.
+The back-end server for the **WTWR** application, built with **[Node.js](https://nodejs.org)** and **[Express.js](https://expressjs.com)**, connected to a **[MongoDB](https://www.mongodb.com)** database via **[Mongoose](https://mongoosejs.com)**.
 
-## Project Pitch Video
+## Links & Deployment
 
-Check out [this video](https://www.loom.com/share/ec56638de1fe4159af0f268c57cb29ae), where I describe my project, walk through the back-end architecture, and discuss some challenges I faced while building it.
+- **Deployed Frontend:** https://wtwrpj.twilightparadox.com
+- **Deployed Backend API:** https://api.wtwrpj.twilightparadox.com
+- **Frontend Repository (Public):** https://github.com/AnthonyDJ-BAN/se_project_react
+- **Project Pitch Video:** [https://www.loom.com/share/b395b08f60e4436887728c34db903e9b]
 
 ## Running the Project
 
-`npm run start` — to launch the server
-
-`npm run dev` — to launch the server with the hot reload feature
+- `npm run start` — launches the server
+- `npm run dev` — launches the server with hot reload
 
 ## Technologies and Techniques
 
-- **Node.js & Express.js**: Built the backend server, routing architecture, and centralized error handling middleware.
-- **MongoDB & Mongoose**: Designed User and ClothingItem schemas with strict validation, unique email constraints, and ObjectId references.
-- **Authentication & Security**: Implemented password hashing using **[bcryptjs](https://www.npmjs.com/package/bcryptjs)**, user login with JSON Web Tokens (**[jsonwebtoken](https://www.npmjs.com/package/jsonwebtoken)**), and protected route middleware (`middlewares/auth.js`).
-- **Postman**: Used for automated API testing and validation of all secured endpoints and error status codes.
-- **CORS**: Configured with **[cors](https://www.npmjs.com/package/cors)** to handle secure client-server communication.
+- **Node.js & Express.js**: Routing, `celebrate`/`joi` validation, and centralized error handling.
+- **MongoDB & Mongoose**: `User` and `ClothingItem` schemas with validation and references.
+- **Authentication & Security**: `bcryptjs` password hashing, `jsonwebtoken` (7-day expiry), and `middlewares/auth.js`.
+- **Logging & CORS**: `winston` request/error loggers (`request.log`, `error.log` ignored by Git) and `cors`.
 
 ## API Endpoints
 
-- **Authentication & Users**:
-  - `POST /signup` — Registers a new user with a hashed password
-  - `POST /signin` — Authenticates user credentials and returns a JWT token
-  - `GET /users/me` — Returns the current logged-in user's profile
-  - `PATCH /users/me` — Updates the current user's name and avatar
-- **Clothing Items**:
-  - `GET /items` — Returns all clothing items (Public)
-  - `POST /items` — Creates a new clothing item (Protected)
-  - `DELETE /items/:id` — Deletes an item by ID (Protected, with ownership rights enforcement)
-  - `PUT /items/:id/likes` — Like an item (Protected)
-  - `DELETE /items/:id/likes` — Unlike an item (Protected)
+- **Authentication & Users**: `POST /signup`, `POST /signin`, `GET /users/me`, `PATCH /users/me`
+- **Clothing Items**: `GET /items`, `POST /items`, `DELETE /items/:id`, `PUT /items/:id/likes`, `DELETE /items/:id/likes`
