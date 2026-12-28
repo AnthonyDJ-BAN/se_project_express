@@ -20,13 +20,6 @@ app.use(cors());
 
 app.use(requestLogger);
 
-// Temporary crash test for PM2 verification (remove after review)
-app.get("/crash-test", () => {
-  setTimeout(() => {
-    throw new Error("Server will crash now");
-  }, 0);
-});
-
 app.use("/", mainRouter);
 
 app.use(errors());
