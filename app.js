@@ -2,6 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
+const { errors } = require("celebrate");
 const mainRouter = require("./routes/index");
 const { DEFAULT, BAD_REQUEST, NOT_FOUND, CONFLICT } = require("./utils/errors");
 const { requestLogger, errorLogger } = require("./middlewares/logger");
@@ -10,14 +11,9 @@ const app = express();
 const { PORT = 3001, MONGO_URL = "mongodb://127.0.0.1:27017/wtwr_db" } =
   process.env;
 
-mongoose
-  .connect(MONGO_URL)
-  .then(() => {
-    console.log("Connected to MongoDB");
-  })
-  .catch((err) => {
-    console.error(err);
-  });
+mongoose.connect(MONGO_URL).catch((err) => {
+  console.error(err);
+});
 
 app.use(express.json());
 app.use(cors());
@@ -33,9 +29,9 @@ app.get("/crash-test", () => {
 
 app.use("/", mainRouter);
 
-app.use(errorLogger);
+app.use(errors());
 
-app.use((err, req, res, next) => {
+app.use((err, req, res) => {
   console.error(err);
 
   let statusCode = err.statusCode || DEFAULT;
@@ -57,6 +53,6 @@ app.use((err, req, res, next) => {
   res.status(statusCode).send({ message });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server is running at port ${PORT}`);
-});
+app.use(errorLogger);
+
+app.listen(PORT);

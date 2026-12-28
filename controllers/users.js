@@ -2,20 +2,16 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/user");
 const { JWT_SECRET } = require("../utils/config");
-const {
-  BAD_REQUEST,
-  NOT_FOUND,
-  UNAUTHORIZED,
-  CONFLICT,
-} = require("../utils/errors");
+const BadRequestError = require("../errors/bad-request-err");
+const UnauthorizedError = require("../errors/unauthorized-err");
+const NotFoundError = require("../errors/not-found-err");
+const ConflictError = require("../errors/conflict-err");
 
 const createUser = (req, res, next) => {
   const { name, avatar, email, password } = req.body;
 
   if (!email || !password || !name || !avatar) {
-    const err = new Error("Invalid data passed to the methods.");
-    err.statusCode = BAD_REQUEST;
-    return next(err);
+    return next(new BadRequestError("Invalid data passed to the methods."));
   }
 
   return bcrypt
@@ -35,14 +31,10 @@ const createUser = (req, res, next) => {
     })
     .catch((err) => {
       if (err.code === 11000) {
-        const conflictErr = new Error("This email is already registered.");
-        conflictErr.statusCode = CONFLICT;
-        return next(conflictErr);
+        return next(new ConflictError("This email is already registered."));
       }
       if (err.name === "ValidationError") {
-        const badReqErr = new Error("Invalid data passed to the methods.");
-        badReqErr.statusCode = BAD_REQUEST;
-        return next(badReqErr);
+        return next(new BadRequestError("Invalid data passed to the methods."));
       }
       return next(err);
     });
@@ -52,9 +44,7 @@ const login = (req, res, next) => {
   const { email, password } = req.body;
 
   if (!email || !password) {
-    const err = new Error("Email and password are required");
-    err.statusCode = BAD_REQUEST;
-    return next(err);
+    return next(new BadRequestError("Email and password are required"));
   }
 
   return User.findUserByCredentials(email, password)
@@ -66,9 +56,7 @@ const login = (req, res, next) => {
     })
     .catch((err) => {
       if (err.message === "Incorrect email or password") {
-        const authErr = new Error("Incorrect email or password");
-        authErr.statusCode = UNAUTHORIZED;
-        return next(authErr);
+        return next(new UnauthorizedError("Incorrect email or password"));
       }
       return next(err);
     });
@@ -78,18 +66,11 @@ const getCurrentUser = (req, res, next) => {
   const userId = req.user._id;
 
   return User.findById(userId)
-    .orFail()
+    .orFail(() => new NotFoundError("User not found"))
     .then((user) => res.send(user))
     .catch((err) => {
-      if (err.name === "DocumentNotFoundError") {
-        const notFoundErr = new Error("User not found");
-        notFoundErr.statusCode = NOT_FOUND;
-        return next(notFoundErr);
-      }
       if (err.name === "CastError") {
-        const castErr = new Error("Invalid ID format");
-        castErr.statusCode = BAD_REQUEST;
-        return next(castErr);
+        return next(new BadRequestError("Invalid ID format"));
       }
       return next(err);
     });
@@ -104,18 +85,11 @@ const updateUserProfile = (req, res, next) => {
     { name, avatar },
     { new: true, runValidators: true }
   )
-    .orFail()
+    .orFail(() => new NotFoundError("User not found"))
     .then((user) => res.send(user))
     .catch((err) => {
       if (err.name === "ValidationError" || err.name === "CastError") {
-        const badReqErr = new Error("Invalid data passed to the methods");
-        badReqErr.statusCode = BAD_REQUEST;
-        return next(badReqErr);
-      }
-      if (err.name === "DocumentNotFoundError") {
-        const notFoundErr = new Error("User not found");
-        notFoundErr.statusCode = NOT_FOUND;
-        return next(notFoundErr);
+        return next(new BadRequestError("Invalid data passed to the methods"));
       }
       return next(err);
     });
